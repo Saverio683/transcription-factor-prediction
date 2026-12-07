@@ -221,3 +221,16 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Altro
+data/*
+models/*
+results/*
+
+!data/.gitkeep
+!models/.gitkeep
+!results/.gitkeep
+
+.env
+.venv/
+.vscode/
