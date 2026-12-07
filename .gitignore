@@ -234,3 +234,10 @@ results/*
 .env
 .venv/
 .vscode/
+# Local experiment environments and caches
+/.venv-*/
+/.cache/
+/vendor/
+*.pt
+*.pth
+*.ckpt
