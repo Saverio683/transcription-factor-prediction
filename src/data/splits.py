@@ -1,5 +1,7 @@
 """Stratified CV and validation of externally supplied split manifests."""
 from collections import Counter
+import json
+from pathlib import Path
 from typing import Dict, List, Sequence
 
 from sklearn.model_selection import StratifiedKFold, train_test_split
@@ -33,6 +35,11 @@ def validate_folds(proteins: Sequence[Protein], folds: Sequence[Fold]) -> None:
     """Require full partitions, both classes in each role, and one test per ID."""
     require_clean(proteins)
     labels = {item.accession: item.label for item in proteins}
+    validate_partitions(labels, folds)
+
+
+def validate_partitions(labels: Dict[str, int], folds: Sequence[Fold]) -> None:
+    """Validate memberships against the labeled dataset."""
     tests: Counter = Counter()
     if len(folds) != 5:
         raise ValueError("Expected five folds")
@@ -48,3 +55,16 @@ def validate_folds(proteins: Sequence[Protein], folds: Sequence[Fold]) -> None:
         tests.update(fold["test"])
     if tests != Counter({accession: 1 for accession in labels}):
         raise ValueError("Each protein must appear once in the test sets")
+
+
+OFFICIAL_MANIFEST = Path(__file__).resolve().parents[2] / "configs" / "strucTFactor_splits.json"
+
+
+def load_manifest(path: Path) -> dict:
+    """Load split membership and binary labels and verify the full CV partition."""
+    manifest = json.loads(path.read_text())
+    labels = manifest["labels"]
+    if not labels or any(type(label) is not int or label not in (0, 1) for label in labels.values()):
+        raise ValueError("Manifest requires binary integer labels")
+    validate_partitions(labels, manifest["folds"])
+    return manifest

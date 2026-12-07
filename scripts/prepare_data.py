@@ -44,6 +44,7 @@ def main() -> None:
 
         manifest = {"origin": "regenerated", "seed": 42, "sklearn": sklearn.__version__,
                     "folds": generate_folds(proteins)}
+    manifest["labels"] = {item.accession: item.label for item in proteins}
     manifest["fasta_sha256"] = hashlib.sha256(args.fasta.read_bytes()).hexdigest()
     write_fasta(proteins, args.output / "dataset.fasta")
     (args.output / "statistics.json").write_text(json.dumps(stats, indent=2))

@@ -11,7 +11,7 @@ from torch import nn
 from torch.optim import Optimizer
 
 from src.evaluation.metrics import evaluate, score_arrays, THRESHOLD
-from src.utils.runtime import select_device
+from src.utils.runtime import seed_everything, select_device
 
 
 @dataclass(frozen=True)
@@ -111,6 +111,7 @@ def fit(
 ) -> None:
     """Log epochs and save checkpoints, selecting the best by validation loss."""
     output.mkdir(parents=True, exist_ok=False)
+    seed_everything(config.seed, config.deterministic)
     device = select_device(config.device)
     model.to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=config.learning_rate)
